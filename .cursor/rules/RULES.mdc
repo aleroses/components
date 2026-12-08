@@ -1,0 +1,39 @@
+---
+description: Workflow for catalog tasks and commits on this repo
+alwaysApply: true
+---
+
+# Workflow
+
+Work from `TASKS.md` at the repo root. Do one task at a time, in file order.
+
+Before starting a task, check `git status` and `git log`. The previous task's files must already be committed. If they are not, stop and give the `git add` and `git commit` commands again. Do not start the new task.
+
+When the previous task is committed, say which files you will create or edit and what the change will do. Wait until the user asks you to run that task.
+
+After the task:
+
+- Mark it done in `TASKS.md`.
+- Summarize what changed and list the paths.
+- Give `git add` and `git commit` commands, ready to copy. Do not run them.
+
+The user is the only one who runs git, and only by hand. Do not run `git add`, `git commit`, or `git push`.
+
+`TASKS.md` stays on disk and is listed in `.git/info/exclude`. Do not include it in `git add`. `.cursor/` is part of the repo so every clone has the same rules. The Pages workflow excludes it from the published site.
+
+Merging `dev` into `master` and turning on GitHub Pages stay with the user, after the catalog is solid.
+
+## Commits
+
+Every commit message is in English and uses Conventional Commits.
+
+Use `type(scope): subject`. Scope is optional. Subject is imperative, lowercase, and has no final period. Add a body only when the subject does not say why.
+
+Types: `feat`, `fix`, `docs`, `style`, `refactor`, `test`, `chore`, `build`, `ci`.
+
+Only the user may create a commit, and only by running the commands by hand. Print the commands ready to copy. Never run `git add`, `git commit`, or `git push`, even when asked to commit.
+
+```bash
+git add path/to/changed-files
+git commit -m "feat: add a catalog of every demo page"
+```

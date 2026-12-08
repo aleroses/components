@@ -148,7 +148,7 @@ Corre en `ubuntu-latest`.
 2. Instala Node 22 y guarda la caché de `square/package-lock.json` y `changelanguage/package-lock.json`.
 3. En `square`, ejecuta `npm ci && npm run build`.
 4. Hace lo mismo en `changelanguage`.
-5. Crea la carpeta `_site` y copia ahí el repo con `rsync`. No copia `_site` sobre sí misma, ni `.git`, ni `node_modules`, ni `docs/`. Los `dist` recién generados sí entran, porque en ese momento ya existen en el disco del job, aunque no estén en git.
+5. Crea la carpeta `_site` y copia ahí el repo con `rsync`. No copia `_site` sobre sí misma, ni `.git`, ni `node_modules`, ni `docs/`, ni `.cursor/`. Los `dist` recién generados sí entran, porque en ese momento ya existen en el disco del job, aunque no estén en git.
 6. Sube `_site` como artefacto con `actions/upload-pages-artifact`.
 
 `_site` solo vive durante ese job. No es una carpeta del repo.
@@ -169,7 +169,8 @@ No entra:
 
 - `docs/`. Esta guía se lee en GitHub, no en la web.
 - `.git` y `node_modules`.
-- `TASKS.md` y `.cursor/`. Están en `.git/info/exclude`, que solo afecta a esta máquina. No van en los commits y tampoco existen para GitHub. La lista de tareas y las reglas del editor no forman parte del sitio.
+- `TASKS.md`. Está en `.git/info/exclude`, que solo afecta a esta máquina. No va en los commits y no existe para GitHub.
+- `.cursor/`. Sí va en el repositorio, para que cada clon tenga las mismas reglas. `rsync` no lo copia a `_site`, así que no se publica en la web.
 
 `README.md` sí se copia, como cualquier otro archivo de la raíz. Pages no lo convierte en la portada. La portada es `index.html`. En GitHub, el README se muestra en la página del repositorio.
 
