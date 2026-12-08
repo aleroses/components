@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>oxedi 835 viewer - Oh My Posh Bubbles Redesign</title>
+    <!-- Font Fira Code e Inter via Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-dark: #090b10;
+            --bg-card: rgba(20, 24, 36, 0.75);
+            --bg-pill: #161a29;
+            --border-color: rgba(255, 255, 255, 0.08);
+            
+            /* Oh My Posh Bubble Colors */
+            --omp-cyan: #26c6da;
+            --omp-blue: #29b6f6;
+            --omp-purple: #ab47bc;
+            --omp-deep-purple: #7e57c2;
+            --omp-pink: #ec407a;
+            --omp-amber: #ffa726;
+            --omp-green: #66bb6a;
+            --omp-red: #ef5350;
+            --text-main: #e2e8f0;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            padding-bottom: 3rem;
+        }
+
+        /* Ambient Glows */
+        .ambient-glow-1 {
+            position: fixed;
+            top: -10vw;
+            left: -10vw;
+            width: 50vw;
+            height: 50vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(38, 198, 218, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .ambient-glow-2 {
+            position: fixed;
+            bottom: -10vw;
+            right: -10vw;
+            width: 55vw;
+            height: 55vw;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(171, 71, 188, 0.1) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .app-container {
+            position: relative;
+            z-index: 10;
+            max-width: 1240px;
+            margin: 0 auto;
+            padding: 1.5rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        /* Section Separator Label */
+        .state-divider {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin: 1.5rem 0 0.5rem;
+        }
+        .state-divider-line {
+            flex: 1;
+            height: 1px;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        .state-badge {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 0.35rem 0.85rem;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--omp-cyan);
+        }
+
+        /* OMP Badges */
+        .omp-badge {
+            display: inline-flex;
+            align-items: center;
+            border-radius: 9999px;
+            overflow: hidden;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .omp-badge-seg-1 {
+            background: linear-gradient(135deg, var(--omp-cyan), var(--omp-blue));
+            color: #090d16;
+            padding: 0.35rem 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .omp-badge-seg-2 {
+            background: linear-gradient(135deg, var(--omp-purple), var(--omp-pink));
+            color: #ffffff;
+            padding: 0.35rem 0.85rem;
+        }
+
+        /* Top Header */
+        .header-nav {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+        }
+
+        .doc-link {
+            color: var(--omp-cyan);
+            text-decoration: none;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.825rem;
+            transition: opacity 0.2s;
+        }
+        .doc-link:hover { opacity: 0.8; text-decoration: underline; }
+
+        .privacy-notice {
+            font-family: 'Fira Code', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.4rem 0.85rem;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Top Controls Grid (Estado 1 & 2) */
+        .controls-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            padding: 1.25rem;
+            border-radius: 1.25rem;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .drop-zone {
+            border: 2px dashed rgba(38, 198, 218, 0.35);
+            border-radius: 0.9rem;
+            padding: 1rem 1.25rem;
+            background: rgba(11, 13, 20, 0.4);
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .drop-zone:hover, .drop-zone.drag-over {
+            border-color: var(--omp-cyan);
+            background: rgba(38, 198, 218, 0.05);
+            box-shadow: 0 0 20px rgba(38, 198, 218, 0.15);
+        }
+
+        .drop-zone-title {
+            font-size: 0.875rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 0.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .drop-zone-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-family: 'Fira Code', monospace;
+        }
+
+        .btn-omp {
+            background: linear-gradient(135deg, var(--omp-purple), var(--omp-deep-purple));
+            color: #ffffff;
+            font-family: 'Fira Code', monospace;
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 0.75rem 1.25rem;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 14px rgba(171, 71, 188, 0.3);
+            white-space: nowrap;
+        }
+        .btn-omp:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(171, 71, 188, 0.45);
+        }
+
+        .toggle-wrapper {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            background: rgba(11, 13, 20, 0.5);
+            padding: 0.65rem 1rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .toggle-switch {
+            position: relative;
+            width: 38px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 9999px;
+            transition: background 0.3s;
+        }
+        .toggle-switch::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            transition: transform 0.3s;
+        }
+        input[type="checkbox"]:checked + .toggle-switch {
+            background: linear-gradient(135deg, var(--omp-cyan), var(--omp-blue));
+        }
+        input[type="checkbox"]:checked + .toggle-switch::after {
+            transform: translateX(18px);
+        }
+        .toggle-label {
+            font-size: 0.8rem;
+            font-family: 'Fira Code', monospace;
+            color: var(--text-main);
+        }
+
+        /* Tabs Navigation */
+        .tabs-nav {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.75rem;
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+        .tabs-nav::-webkit-scrollbar { display: none; }
+
+        .tab-btn {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-muted);
+            font-family: 'Fira Code', monospace;
+            font-size: 0.825rem;
+            font-weight: 500;
+            padding: 0.55rem 1.15rem;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            white-space: nowrap;
+        }
+        .tab-btn:hover {
+            color: var(--text-main);
+            background: rgba(255, 255, 255, 0.08);
+        }
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--omp-purple), var(--omp-blue));
+            color: #ffffff;
+            border-color: transparent;
+            font-weight: 700;
+            box-shadow: 0 4px 15px rgba(41, 182, 246, 0.35);
+        }
+        .tab-badge {
+            background: rgba(0, 0, 0, 0.3);
+            color: var(--omp-cyan);
+            font-size: 0.7rem;
+            padding: 0.1rem 0.45rem;
+            border-radius: 9999px;
+        }
+
+        /* ESTRUCTURA Y CAJAS REORGANIZADAS */
+        .section-header {
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            color: var(--omp-cyan);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .section-header::before {
+            content: '❯';
+            color: var(--omp-pink);
+        }
+
+        /* Grid Overview de 1ª Fila */
+        .overview-dashboard {
+            background: var(--bg-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.25rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+        .overview-dashboard .file-box {
+            grid-column: span 2;
+        }
+
+        .metric-pill {
+            background: rgba(11, 13, 20, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 0.85rem;
+            padding: 0.85rem 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+            transition: border-color 0.2s;
+        }
+        .metric-pill:hover {
+            border-color: rgba(38, 198, 218, 0.3);
+        }
+        .metric-lbl {
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            font-family: 'Fira Code', monospace;
+            text-transform: uppercase;
+        }
+        .metric-val {
+            font-size: 0.95rem;
+            font-weight: 700;
+            font-family: 'Fira Code', monospace;
+            color: var(--text-main);
+            word-break: break-all;
+        }
+        .pill-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 9999px;
+            font-size: 0.85rem;
+            width: fit-content;
+        }
+        .badge-cyan { background: rgba(38, 198, 218, 0.15); color: var(--omp-cyan); border: 1px solid rgba(38, 198, 218, 0.3); }
+        .badge-purple { background: rgba(171, 71, 188, 0.15); color: var(--omp-purple); border: 1px solid rgba(171, 71, 188, 0.3); }
+        .badge-amber { background: rgba(255, 167, 38, 0.15); color: var(--omp-amber); border: 1px solid rgba(255, 167, 38, 0.3); }
+        .badge-green { background: rgba(102, 187, 106, 0.15); color: var(--omp-green); border: 1px solid rgba(102, 187, 106, 0.3); }
+
+        /* Grid Principal de 2 Columnas para Payment / Entities */
+        .details-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .card-panel {
+            background: var(--bg-card);
+            backdrop-filter: blur(14px);
+            border: 1px solid var(--border-color);
+            border-radius: 1.25rem;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .info-group {
+            background: rgba(11, 13, 20, 0.5);
+            border-radius: 0.9rem;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+        }
+        .info-title {
+            font-size: 0.7rem;
+            font-family: 'Fira Code', monospace;
+            color: var(--omp-cyan);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+        .info-value {
+            font-size: 0.95rem;
+            font-family: 'Fira Code', monospace;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        /* Payment Summary Card Especial */
+        .total-payment-box {
+            background: linear-gradient(135deg, rgba(38, 198, 218, 0.1), rgba(102, 187, 106, 0.15));
+            border: 1px solid rgba(102, 187, 106, 0.4);
+            border-radius: 1rem;
+            padding: 1.25rem;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.3rem;
+            box-shadow: 0 0 20px rgba(102, 187, 106, 0.1);
+        }
+        .total-label {
+            font-size: 0.75rem;
+            font-family: 'Fira Code', monospace;
+            color: var(--omp-green);
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+        .total-amount {
+            font-size: 2rem;
+            font-weight: 800;
+            font-family: 'Fira Code', monospace;
+            color: var(--omp-green);
+            text-shadow: 0 0 14px rgba(102, 187, 106, 0.4);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .controls-card {
+                grid-template-columns: 1fr;
+            }
+            .details-grid {
+                grid-template-columns: 1fr;
+            }
+            .overview-dashboard .file-box {
+                grid-column: span 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .overview-dashboard {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="ambient-glow-1"></div>
+    <div class="ambient-glow-2"></div>
+
+    <div class="app-container">
+        
+        <!-- HEADER GENERAL -->
+        <header class="header-nav">
+            <div class="header-brand">
+                <div class="omp-badge">
+                    <span class="omp-badge-seg-1">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        oxedi 835 viewer
+                    </span>
+                    <span class="omp-badge-seg-2">v0.6.0</span>
+                </div>
+                <a href="#docs" class="doc-link" onclick="event.preventDefault();">Documentation</a>
+            </div>
+
+            <div class="privacy-notice">
+                🔒 Your file is read in this browser. Nothing is uploaded: this page cannot open network connections.
+            </div>
+        </header>
+
+        <!-- SECCIÓN ESTADO 1: INICIAL / VACÍO (CONSERVA EL DISEÑO EXACTO ORIGINAL) -->
+        <section id="state-1">
+            <div class="state-divider">
+                <span class="state-badge">ESTADO 1: Vista Inicial (Sin archivo)</span>
+                <div class="state-divider-line"></div>
+            </div>
+
+            <div class="controls-card" style="margin-top: 1rem;">
+                <div class="drop-zone" onclick="document.getElementById('fileInput1').click()">
+                    <input type="file" id="fileInput1" hidden>
+                    <div class="drop-zone-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--omp-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Drop an 835 file here, or click to choose one
+                    </div>
+                    <div class="drop-zone-sub">Any extension. One file at a time.</div>
+                </div>
+
+                <button class="btn-omp">
+                    Try the sample
+                </button>
+
+                <label class="toggle-wrapper">
+                    <input type="checkbox" hidden>
+                    <div class="toggle-switch"></div>
+                    <span class="toggle-label">Hide patient data</span>
+                </label>
+            </div>
+        </section>
+
+        <!-- SECCIÓN ESTADO 2: CON ARCHIVO CARGADO Y ESTRUCTURA MEJORADA -->
+        <section id="state-2" style="display: flex; flex-direction: column; gap: 1.5rem;">
+            <div class="state-divider">
+                <span class="state-badge" style="color: var(--omp-pink);">ESTADO 2: Con Archivo Cargado (Vista Tablero)</span>
+                <div class="state-divider-line"></div>
+            </div>
+
+            <!-- Header Compacto del Estado 2 -->
+            <div class="controls-card">
+                <div class="drop-zone" onclick="document.getElementById('fileInput2').click()">
+                    <input type="file" id="fileInput2" hidden onchange="handleFile(this.files[0])">
+                    <div class="drop-zone-title">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--omp-cyan)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        Drop an 835 file here, or click to choose one
+                    </div>
+                    <div class="drop-zone-sub">Any extension. One file at a time.</div>
+                </div>
+
+                <button class="btn-omp" onclick="loadSampleData()">
+                    Try the sample
+                </button>
+
+                <label class="toggle-wrapper">
+                    <input type="checkbox" id="hideDataToggle" onchange="toggleMasking(this.checked)" hidden>
+                    <div class="toggle-switch"></div>
+                    <span class="toggle-label">Hide patient data</span>
+                </label>
+            </div>
+
+            <!-- Navegación de Pestañas -->
+            <nav class="tabs-nav">
+                <button class="tab-btn active" onclick="switchTab(this, 'summary')">Summary</button>
+                <button class="tab-btn" onclick="switchTab(this, 'tables')">Tables</button>
+                <button class="tab-btn" onclick="switchTab(this, 'diagnostics')">Diagnostics <span class="tab-badge">0</span></button>
+                <button class="tab-btn" onclick="switchTab(this, 'text')">Text</button>
+                <button class="tab-btn" onclick="switchTab(this, 'loops')">Loops</button>
+            </nav>
+
+            <!-- Pestaña Summary con Estructura Reorganizada -->
+            <div id="tab-summary">
+                
+                <!-- Fila 1: Grid Dashboard de Overview -->
+                <div class="section-header">Overview Dashboard</div>
+                
+                <div class="overview-dashboard">
+                    <div class="metric-pill file-box">
+                        <span class="metric-lbl">File</span>
+                        <span class="metric-val" id="val-file-name" style="color: var(--omp-cyan);">balanced_4010_sample.txt</span>
+                        <span style="font-size: 0.75rem; color: var(--text-muted);" id="val-file-size">(1.4 KB)</span>
+                    </div>
+
+                    <div class="metric-pill">
+                        <span class="metric-lbl">Spec Version</span>
+                        <span class="metric-val" id="val-spec" style="color: var(--omp-purple);">004010X091A1</span>
+                    </div>
+
+                    <div class="metric-pill">
+                        <span class="metric-lbl">Segments</span>
+                        <span class="pill-badge badge-cyan">61</span>
+                    </div>
+
+                    <div class="metric-pill">
+                        <span class="metric-lbl">Claims</span>
+                        <span class="pill-badge badge-amber">4</span>
+                    </div>
+
+                    <div class="metric-pill">
+                        <span class="metric-lbl">Services</span>
+                        <span class="pill-badge badge-purple">4</span>
+                    </div>
+
+                    <div class="metric-pill">
+                        <span class="metric-lbl">Adjustments</span>
+                        <span class="pill-badge badge-cyan">15</span>
+                    </div>
+
+                    <div class="metric-pill">
+                        <span class="metric-lbl">Diagnostics</span>
+                        <span class="pill-badge badge-green">0</span>
+                    </div>
+                </div>
+
+                <!-- Fila 2: Grid de 2 Columnas (Left: Payer/Payee | Right: Payment Details) -->
+                <div class="details-grid">
+                    
+                    <!-- Columna Izquierda: Entidades -->
+                    <div class="card-panel">
+                        <div class="section-header">Entities</div>
+
+                        <div class="info-group">
+                            <span class="info-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                Payer
+                            </span>
+                            <span class="info-value" id="val-payer">ACME HEALTH PLAN</span>
+                        </div>
+
+                        <div class="info-group">
+                            <span class="info-title">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/></svg>
+                                Payee
+                            </span>
+                            <span class="info-value" id="val-payee">SUNRISE CLINIC (1234567893)</span>
+                        </div>
+                    </div>
+
+                    <!-- Columna Derecha: Detalles del Pago -->
+                    <div class="card-panel">
+                        <div class="section-header">Payment Information</div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.85rem;">
+                            <div class="info-group">
+                                <span class="info-title">Method</span>
+                                <span class="info-value" id="val-method">CHK</span>
+                            </div>
+
+                            <div class="info-group">
+                                <span class="info-title">Payment Date</span>
+                                <span class="info-value" id="val-date">2024-01-12</span>
+                            </div>
+                        </div>
+
+                        <div class="info-group">
+                            <span class="info-title">Trace Number</span>
+                            <span class="info-value" id="val-trace">CHK100234</span>
+                        </div>
+
+                        <div class="total-payment-box">
+                            <span class="total-label">Total Payment Amount</span>
+                            <span class="total-amount" id="val-amount">690.00</span>
+                        </div>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- Placeholder Pestañas Adicionales -->
+            <div id="tab-other" style="display: none; background: var(--bg-card); border-radius: 1rem; padding: 3rem; text-align: center; font-family: 'Fira Code', monospace; color: var(--text-muted); border: 1px solid var(--border-color);">
+                Pestaña en construcción...
+            </div>
+        </section>
+
+    </div>
+
+    <!-- JAVASCRIPT NATIVO -->
+    <script>
+        const originalData = {
+            payee: "SUNRISE CLINIC (1234567893)",
+            trace: "CHK100234"
+        };
+
+        const maskedData = {
+            payee: "S******* C***** (**********)",
+            trace: "C********"
+        };
+
+        function switchTab(btn, tabName) {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+
+            const summaryMain = document.getElementById('tab-summary');
+            const otherMain = document.getElementById('tab-other');
+
+            if (tabName === 'summary') {
+                summaryMain.style.display = 'block';
+                otherMain.style.display = 'none';
+            } else {
+                summaryMain.style.display = 'none';
+                otherMain.style.display = 'block';
+                otherMain.innerText = `[ Pestaña "${tabName.toUpperCase()}" seleccionada ]`;
+            }
+        }
+
+        function toggleMasking(isMasked) {
+            document.getElementById('val-payee').innerText = isMasked ? maskedData.payee : originalData.payee;
+            document.getElementById('val-trace').innerText = isMasked ? maskedData.trace : originalData.trace;
+        }
+
+        function handleFile(file) {
+            if (!file) return;
+            document.getElementById('val-file-name').innerText = file.name;
+            document.getElementById('val-file-size').innerText = `(${ (file.size / 1024).toFixed(1) } KB)`;
+        }
+
+        function loadSampleData() {
+            document.getElementById('val-file-name').innerText = "balanced_4010_sample.txt";
+            document.getElementById('val-file-size').innerText = "(1.4 KB)";
+        }
+    </script>
+</body>
+</html>

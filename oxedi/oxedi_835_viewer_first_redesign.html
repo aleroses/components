@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>oxedi 835 viewer - Redesign</title>
+  <style>
+    /* ==========================================================================
+       1. VARIABLES & COLOR PALETTE (Oh My Posh Bubbles / Bubbles Extra Theme)
+       ========================================================================== */
+    :root {
+      --bg-dark: #0f0e17;
+      --bg-card: #161524;
+      --bg-card-hover: #1f1d33;
+      --surface-border: #2a2744;
+
+      /* Oh My Posh Bubbles Palette Accents */
+      --omp-purple: #8b5cf6;
+      --omp-purple-glow: rgba(139, 92, 246, 0.25);
+      --omp-pink: #ec4899;
+      --omp-pink-glow: rgba(236, 72, 153, 0.25);
+      --omp-cyan: #06b6d4;
+      --omp-cyan-glow: rgba(6, 182, 212, 0.2);
+      
+      --text-primary: #f3f4f6;
+      --text-secondary: #9ca3af;
+      --text-muted: #6b7280;
+      
+      --radius-pill: 9999px;
+      --radius-card: 16px;
+      --radius-button: 12px;
+      
+      --transition-fast: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      --transition-smooth: 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Reset & Core Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--text-primary);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      background-image: 
+        radial-gradient(circle at 15% 20%, rgba(139, 92, 246, 0.08) 0%, transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(236, 72, 153, 0.06) 0%, transparent 40%);
+    }
+
+    /* ==========================================================================
+       2. CONTAINER LAYOUT
+       ========================================================================== */
+    .app-container {
+      width: 100%;
+      max-width: 900px;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+    }
+
+    /* ==========================================================================
+       3. HEADER & OH MY POSH BUBBLE PROMPT BAR
+       ========================================================================== */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* OMP Segmented Pill (Bubbles extra prompt style) */
+    .omp-prompt-pill {
+      display: inline-flex;
+      align-items: center;
+      background: rgba(22, 21, 36, 0.8);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-pill);
+      padding: 4px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.4);
+      backdrop-filter: blur(12px);
+    }
+
+    .omp-segment {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
+      transition: var(--transition-fast);
+    }
+
+    .omp-segment.title {
+      background: linear-gradient(135deg, var(--omp-purple), #7c3aed);
+      color: #ffffff;
+      letter-spacing: -0.01em;
+      box-shadow: 0 2px 10px var(--omp-purple-glow);
+    }
+
+    .omp-segment.version {
+      background: rgba(236, 72, 153, 0.15);
+      color: #f472b6;
+      border: 1px solid rgba(236, 72, 153, 0.3);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.775rem;
+    }
+
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      transition: var(--transition-fast);
+    }
+
+    .doc-link:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.08);
+      border-color: var(--surface-border);
+    }
+
+    /* ==========================================================================
+       4. PRIVACY BADGE / STATUS NOTICE
+       ========================================================================== */
+    .privacy-notice {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(6, 182, 212, 0.06);
+      border: 1px solid rgba(6, 182, 212, 0.2);
+      border-radius: var(--radius-pill);
+      padding: 10px 18px;
+      font-size: 0.825rem;
+      color: #a5f3fc;
+      backdrop-filter: blur(8px);
+    }
+
+    .privacy-icon {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      background: rgba(6, 182, 212, 0.2);
+      border-radius: 50%;
+      flex-shrink: 0;
+      color: #22d3ee;
+    }
+
+    /* ==========================================================================
+       5. MAIN DROP ZONE (HERO SECTION)
+       ========================================================================== */
+    .dropzone-card {
+      position: relative;
+      background: var(--bg-card);
+      border: 2px dashed var(--surface-border);
+      border-radius: var(--radius-card);
+      padding: 3.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: var(--transition-smooth);
+    }
+
+    .dropzone-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, var(--omp-purple-glow) 0%, transparent 70%);
+      opacity: 0;
+      transition: var(--transition-smooth);
+      pointer-events: none;
+    }
+
+    .dropzone-card:hover, .dropzone-card.dragover {
+      border-color: var(--omp-purple);
+      background: var(--bg-card-hover);
+      box-shadow: 0 0 30px var(--omp-purple-glow);
+      transform: translateY(-2px);
+    }
+
+    .dropzone-card:hover::before, .dropzone-card.dragover::before {
+      opacity: 1;
+    }
+
+    .drop-icon-wrapper {
+      width: 68px;
+      height: 68px;
+      background: rgba(139, 92, 246, 0.1);
+      border: 1px solid rgba(139, 92, 246, 0.25);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 1.25rem;
+      color: var(--omp-purple);
+      transition: var(--transition-fast);
+    }
+
+    .dropzone-card:hover .drop-icon-wrapper {
+      background: linear-gradient(135deg, var(--omp-purple), var(--omp-pink));
+      color: #fff;
+      transform: scale(1.08);
+      box-shadow: 0 4px 15px var(--omp-pink-glow);
+    }
+
+    .drop-title {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .drop-title span {
+      color: var(--omp-pink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+
+    .drop-subtitle {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    #file-input {
+      display: none;
+    }
+
+    /* ==========================================================================
+       6. SECONDARY ACTIONS BAR (Try Sample & Toggle)
+       ========================================================================== */
+    .actions-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      background: rgba(22, 21, 36, 0.6);
+      border: 1px solid var(--surface-border);
+      border-radius: var(--radius-card);
+      padding: 1rem 1.25rem;
+      backdrop-filter: blur(8px);
+    }
+
+    /* Button "Try the sample" OMP Capsule Style */
+    .btn-sample {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, #1f1d33, #2a2744);
+      color: var(--text-primary);
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      padding: 10px 20px;
+      border-radius: var(--radius-pill);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition-fast);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-sample:hover {
+      background: linear-gradient(135deg, var(--omp-purple), #7c3aed);
+      border-color: transparent;
+      box-shadow: 0 4px 15px var(--omp-purple-glow);
+      transform: translateY(-1px);
+    }
+
+    .btn-sample:active {
+      transform: translateY(0);
+    }
+
+    /* Custom Toggle Switch for "Hide patient data" */
+    .toggle-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: var(--transition-fast);
+    }
+
+    .toggle-wrapper:hover .toggle-label {
+      color: var(--text-primary);
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 44px;
+      height: 24px;
+      background-color: #2a2744;
+      border-radius: 12px;
+      transition: var(--transition-fast);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      background-color: var(--text-secondary);
+      border-radius: 50%;
+      transition: var(--transition-fast);
+    }
+
+    input[type="checkbox"]:checked + .toggle-switch {
+      background: linear-gradient(135deg, var(--omp-pink), #db2777);
+      border-color: transparent;
+      box-shadow: 0 0 10px var(--omp-pink-glow);
+    }
+
+    input[type="checkbox"]:checked + .toggle-switch::after {
+      transform: translateX(20px);
+      background-color: #ffffff;
+    }
+
+    input[type="checkbox"] {
+      display: none;
+    }
+
+    /* Message Toast for simulation */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      background: var(--bg-card);
+      border: 1px solid var(--omp-purple);
+      color: var(--text-primary);
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      font-size: 0.875rem;
+      opacity: 0;
+      transform: translateY(20px);
+      transition: var(--transition-fast);
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ==========================================================================
+       7. RESPONSIVE MEDIA QUERIES (Mobile Adjustments)
+       ========================================================================== */
+    @media (max-width: 640px) {
+      body {
+        padding: 1rem;
+      }
+
+      .header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .doc-link {
+        align-self: flex-end;
+      }
+
+      .privacy-notice {
+        border-radius: var(--radius-card);
+        font-size: 0.775rem;
+      }
+
+      .dropzone-card {
+        padding: 2.5rem 1rem;
+      }
+
+      .drop-title {
+        font-size: 1.1rem;
+      }
+
+      .actions-bar {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 1.25rem;
+      }
+
+      .btn-sample {
+        justify-content: center;
+        width: 100%;
+      }
+
+      .toggle-wrapper {
+        justify-content: space-between;
+        width: 100%;
+        padding: 0 4px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-container">
+    
+    <!-- HEADER SECTION -->
+    <header class="header">
+      <!-- Oh My Posh Bubbles Capsule -->
+      <div class="omp-prompt-pill">
+        <div class="omp-segment title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          oxedi 835 viewer
+        </div>
+        <div class="omp-segment version">v0.6.0</div>
+      </div>
+
+      <!-- Documentation Link -->
+      <a href="#" class="doc-link" onclick="showToast('Opening Documentation...'); return false;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+          <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+        </svg>
+        Documentation
+      </a>
+    </header>
+
+    <!-- PRIVACY / STATUS BANNER -->
+    <section class="privacy-notice">
+      <div class="privacy-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+      </div>
+      <div>
+        Your file is read in this browser. Nothing is uploaded: this page cannot open network connections.
+      </div>
+    </section>
+
+    <!-- MAIN DROP ZONE -->
+    <section class="dropzone-card" id="dropzone">
+      <input type="file" id="file-input" accept=".835,*">
+      <div class="drop-icon-wrapper">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+      </div>
+      <h2 class="drop-title">Drop an 835 file here, or <span>click to choose one</span></h2>
+      <p class="drop-subtitle">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="16" x2="12" y2="12"></line>
+          <line x1="12" y1="8" x2="12.01" y2="8"></line>
+        </svg>
+        Any extension. One file at a time.
+      </p>
+    </section>
+
+    <!-- SECONDARY ACTIONS BAR -->
+    <section class="actions-bar">
+      <!-- Try Sample Button -->
+      <button class="btn-sample" id="btn-sample">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        Try the sample
+      </button>
+
+      <!-- Hide Patient Data Toggle -->
+      <label class="toggle-wrapper">
+        <span class="toggle-label">Hide patient data</span>
+        <input type="checkbox" id="hide-patient-data">
+        <span class="toggle-switch"></span>
+      </label>
+    </section>
+
+  </main>
+
+  <!-- TOAST NOTIFICATION -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // Elements
+    const dropzone = document.getElementById('dropzone');
+    const fileInput = document.getElementById('file-input');
+    const btnSample = document.getElementById('btn-sample');
+    const hidePatientDataToggle = document.getElementById('hide-patient-data');
+    const toast = document.getElementById('toast');
+
+    // Helper: Toast notification
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // Drag and Drop event handling
+    dropzone.addEventListener('click', () => fileInput.click());
+
+    ['dragenter', 'dragover'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.add('dragover');
+      }, false);
+    });
+
+    ['dragleave', 'drop'].forEach(eventName => {
+      dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropzone.classList.remove('dragover');
+      }, false);
+    });
+
+    dropzone.addEventListener('drop', (e) => {
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        showToast(`File selected: ${files[0].name}`);
+      }
+    });
+
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files.length > 0) {
+        showToast(`File chosen: ${e.target.files[0].name}`);
+      }
+    });
+
+    // Try sample action
+    btnSample.addEventListener('click', () => {
+      showToast('Loaded sample 835 file');
+    });
+
+    // Toggle switch action
+    hidePatientDataToggle.addEventListener('change', (e) => {
+      showToast(`Hide patient data: ${e.target.checked ? 'ON' : 'OFF'}`);
+    });
+  </script>
+</body>
+</html>
