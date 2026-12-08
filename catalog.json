@@ -80,6 +80,11 @@
     "group": "Contenido"
   },
   {
+    "path": "svg/index.html",
+    "title": "Iconos SVG",
+    "group": "Contenido"
+  },
+  {
     "path": "carousel/basis/index.html",
     "title": "Carousel basis",
     "group": "Carruseles"
